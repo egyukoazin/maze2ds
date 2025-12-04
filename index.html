@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mini Mario Game</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #87CEEB; }
+  canvas { display: block; margin: auto; background: #87CEEB; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas" width="600" height="300"></canvas>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const blockSize = 50;
+const groundY = canvas.height - blockSize;
+
+let player = {
+  x: blockSize,
+  y: groundY - blockSize,
+  width: blockSize,
+  height: blockSize,
+  color: 'red',
+  vy: 0,
+  jumping: false
+};
+
+const goal = {
+  x: blockSize * 9,
+  y: groundY - blockSize,
+  width: blockSize,
+  height: blockSize,
+  color: 'gold'
+};
+
+const keys = {};
+
+// Event listeners
+document.addEventListener('keydown', e => keys[e.code] = true);
+document.addEventListener('keyup', e => keys[e.code] = false);
+
+// Game loop
+function update() {
+  // Horizontal movement
+  if (keys['ArrowRight'] && player.x < blockSize * 9) player.x += 5;
+  if (keys['ArrowLeft'] && player.x > 0) player.x -= 5;
+
+  // Jump
+  if (keys['Space'] && !player.jumping) {
+    player.vy = -12;
+    player.jumping = true;
+  }
+
+  // Gravity
+  player.vy += 0.5;
+  player.y += player.vy;
+
+  // Ground collision
+  if (player.y > groundY - player.height) {
+    player.y = groundY - player.height;
+    player.vy = 0;
+    player.jumping = false;
+  }
+
+  // Check goal
+  if (player.x + player.width > goal.x && player.x < goal.x + goal.width &&
+      player.y + player.height > goal.y && player.y < goal.y + goal.height) {
+    alert("You Win!");
+    player.x = blockSize; // reset
+    player.y = groundY - blockSize;
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Draw ground blocks
+  for (let i = 0; i < 10; i++) {
+    ctx.fillStyle = 'green';
+    ctx.fillRect(i * blockSize, groundY, blockSize, blockSize);
+  }
+
+  // Draw goal
+  ctx.fillStyle = goal.color;
+  ctx.fillRect(goal.x, goal.y, goal.width, goal.height);
+
+  // Draw player
+  ctx.fillStyle = player.color;
+  ctx.fillRect(player.x, player.y, player.width, player.height);
+}
+
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+</body>
+</html>
